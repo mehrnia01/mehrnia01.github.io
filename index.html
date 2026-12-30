@@ -1675,7 +1675,34 @@
               <i></i>
               فناوری برای نسل بعدی راهکارهای پزشکی
             </div>
+<!-- RANDOM VENIX SLIDESHOW -->
 
+<div id="home-hero-slideshow" style="
+  width:100%;
+  max-width:540px;
+  height:230px;
+  margin:20px 0 25px;
+  overflow:hidden;
+  border-radius:20px;
+  border:1px solid rgba(104,191,255,.25);
+  background:#061326;
+  box-shadow:0 15px 40px rgba(0,0,0,.25);
+">
+
+  <img
+    id="home-hero-slide"
+    src="images/venix-main.webp.jpg"
+    alt="دستگاه رگیاب نوری VENIX"
+    style="
+      width:100%;
+      height:100%;
+      display:block;
+      object-fit:contain;
+      transition:opacity .35s ease;
+    "
+  >
+
+</div>
             <h1>
               <span class="gradient">FARADID</span><br>
               <span class="line-soft">فراتر از امروز،</span><br>
@@ -2246,6 +2273,58 @@
   data-talko-chat-url="https://api.faratamas.com/chat"
   async
 ></script>
+<script>
+(function () {
 
+  const slideElement = document.getElementById("home-hero-slide");
+
+  if (!slideElement) return;
+
+  const slides = [
+    {
+      src: "images/venix-main.webp.jpg",
+      alt: "نمای اصلی محصول VENIX"
+    },
+    {
+      src: "images/venix-kit.webp.png",
+      alt: "دستگاه VENIX و متعلقات داخل جعبه"
+    },
+    {
+      src: "images/venix-icu.webp.png",
+      alt: "معرفی VENIX در بخش‌های ICU و CCU"
+    }
+  ];
+
+  let currentIndex = Math.floor(Math.random() * slides.length);
+
+  slideElement.src = slides[currentIndex].src;
+  slideElement.alt = slides[currentIndex].alt;
+
+  function changeRandomImage() {
+
+    let nextIndex;
+
+    do {
+      nextIndex = Math.floor(Math.random() * slides.length);
+    } while (nextIndex === currentIndex);
+
+    slideElement.style.opacity = "0";
+
+    setTimeout(function () {
+
+      slideElement.src = slides[nextIndex].src;
+      slideElement.alt = slides[nextIndex].alt;
+      slideElement.style.opacity = "1";
+
+      currentIndex = nextIndex;
+
+    }, 350);
+
+  }
+
+  setInterval(changeRandomImage, 2000);
+
+})();
+</script>
 </body>
 </html>
