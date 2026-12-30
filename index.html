@@ -1680,31 +1680,55 @@
 <div id="home-hero-slideshow" style="
   position:relative;
   width:100%;
-  max-width:680px;
-  height:clamp(240px,36vw,420px);
+  max-width:560px;
+  aspect-ratio:3 / 2;
+  height:auto;
   margin:20px 0 25px;
   overflow:hidden;
-  border-radius:20px;
-  border:1px solid rgba(104,191,255,.25);
+  border-radius:22px;
+  border:1px solid rgba(104,191,255,.30);
   background:#061326;
-  box-shadow:0 15px 40px rgba(0,0,0,.25);
+  box-shadow:0 18px 45px rgba(0,0,0,.30);
 ">
- <img
-  id="home-hero-slide"
-  src="images/venix-main.webp.jpg"
-  alt="دستگاه رگیاب نوری VENIX"
-  style="
-    position:absolute;
-    inset:0;
-    width:100%;
-    height:100%;
-    display:block;
-    object-fit:contain;
-    object-position:center;
-    transition:opacity .3s ease;
-    background:#061326;
-  "
->
+
+  <img
+    id="home-hero-slide-a"
+    src="images/venix-main.webp.jpg"
+    alt="دستگاه رگیاب نوری VENIX"
+    width="1536"
+    height="1024"
+    style="
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      object-position:center;
+      display:block;
+      opacity:1;
+      transition:opacity .5s ease;
+      background:#061326;
+    "
+  >
+
+  <img
+    id="home-hero-slide-b"
+    alt=""
+    width="1536"
+    height="1024"
+    style="
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      object-position:center;
+      display:block;
+      opacity:0;
+      transition:opacity .5s ease;
+      background:#061326;
+    "
+  >
 
 </div>
             <h1>
@@ -2280,24 +2304,15 @@
 <script>
 (function () {
 
-  const slideElement =
-    document.getElementById("home-hero-slide");
+  const layerA = document.getElementById("home-hero-slide-a");
+  const layerB = document.getElementById("home-hero-slide-b");
 
-  if (!slideElement) return;
+  if (!layerA || !layerB) return;
 
   const slides = [
-
     {
       src: "images/venix-main.webp.jpg",
       alt: "نمای اصلی دستگاه VENIX"
-    },
-    {
-      src: "images/venix-kit.webp.png",
-      alt: "دستگاه و متعلقات داخل جعبه VENIX"
-    },
-    {
-      src: "images/venix-case.webp.png",
-      alt: "کیف و بسته بندی VENIX"
     },
     {
       src: "images/venix-emergency.webp.png",
@@ -2315,87 +2330,114 @@
       src: "images/venix-training.webp.png",
       alt: "VENIX در مراکز آموزش درمانی"
     }
-
   ];
 
-  // بارگذاری تصاویر قبل از نمایش
-  const imageCache = slides.map(function (slide) {
-    const img = new Image();
-    img.src = slide.src;
-    return img;
-  });
+  async function preload(slide) {
 
-  function waitForImage(img) {
-    return new Promise(function (resolve) {
+    const image = new Image();
+    image.src = slide.src;
 
-      if (img.complete) {
-        resolve(img.naturalWidth > 0);
+    if (image.decode) {
+      await image.decode();
+    } else {
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = reject;
+      });
+    }
+
+    return slide;
+  }
+
+  async function startSlideshow() {
+
+    const results = await Promise.all(
+      slides.map(async slide => {
+        try {
+          return await preload(slide);
+        } catch (error) {
+          console.warn("Image unavailable:", slide.src);
+          return null;
+        }
+      })
+    );
+
+    const available = results.filter(Boolean);
+
+    if (available.length < 2) return;
+
+    let currentIndex = Math.floor(
+      Math.random() * available.length
+    );
+
+    let visible = layerA;
+    let hidden = layerB;
+    let changing = false;
+
+    visible.src = available[currentIndex].src;
+    visible.alt = available[currentIndex].alt;
+
+    async function changeImage() {
+
+      if (changing) return;
+
+      changing = true;
+
+      const choices = available
+        .map((_, index) => index)
+        .filter(index => index !== currentIndex);
+
+      const nextIndex = choices[
+        Math.floor(Math.random() * choices.length)
+      ];
+
+      const nextImage = available[nextIndex];
+
+      hidden.src = nextImage.src;
+      hidden.alt = nextImage.alt;
+
+      try {
+        if (hidden.decode) {
+          await hidden.decode();
+        } else if (!hidden.complete) {
+          await new Promise((resolve, reject) => {
+            hidden.onload = resolve;
+            hidden.onerror = reject;
+          });
+        }
+      } catch (error) {
+        changing = false;
         return;
       }
 
-      img.onload = function () {
-        resolve(true);
-      };
+      requestAnimationFrame(() => {
 
-      img.onerror = function () {
-        resolve(false);
-      };
+        hidden.style.opacity = "1";
+        visible.style.opacity = "0";
 
-    });
-  }
-
-  Promise.all(
-    imageCache.map(waitForImage)
-  ).then(function (results) {
-
-    const available = [];
-
-    results.forEach(function (success, index) {
-      if (success) available.push(index);
-    });
-
-    if (available.length === 0) return;
-
-    let currentIndex =
-      available[Math.floor(Math.random() * available.length)];
-
-    slideElement.src = slides[currentIndex].src;
-    slideElement.alt = slides[currentIndex].alt;
-    slideElement.style.opacity = "1";
-
-    function changeRandomImage() {
-
-      const choices = available.filter(function (index) {
-        return index !== currentIndex;
       });
 
-      if (choices.length === 0) return;
+      const previous = visible;
+      visible = hidden;
+      hidden = previous;
 
-      const nextIndex =
-        choices[Math.floor(Math.random() * choices.length)];
+      currentIndex = nextIndex;
 
-      slideElement.style.opacity = "0";
-
-      setTimeout(function () {
-
-        slideElement.src = slides[nextIndex].src;
-        slideElement.alt = slides[nextIndex].alt;
-        slideElement.style.opacity = "1";
-
-        currentIndex = nextIndex;
-
-      }, 300);
+      setTimeout(() => {
+        changing = false;
+      }, 550);
 
     }
 
-    // تعویض تصادفی هر دو ثانیه
-    setInterval(changeRandomImage, 2000);
+    // تغییر تصادفی هر دو ثانیه
+    setInterval(changeImage, 2000);
 
-  });
+  }
 
-
+  startSlideshow();
 
 })();
+</script>
 </script>
 </body>
 </html>
