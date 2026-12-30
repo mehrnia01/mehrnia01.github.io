@@ -1679,12 +1679,12 @@
 
 <div id="home-hero-slideshow" style="
  width:100%;
-max-width:540px;
+max-width:680px;
 aspect-ratio:3 / 2;
 height:auto;
   margin:20px 0 25px;
   overflow:hidden;
-  border-radius:20px;
+  border-radius:22px;
   border:1px solid rgba(104,191,255,.25);
   background:#061326;
   box-shadow:0 15px 40px rgba(0,0,0,.25);
@@ -1699,6 +1699,7 @@ height:auto;
       height:100%;
       display:block;
       object-fit:contain;
+    object-position:center;
       transition:opacity .35s ease;
     "
   >
@@ -2281,21 +2282,44 @@ height:auto;
 
   if (!slideElement) return;
 
-  const slides = [
-    {
-      src: "images/venix-main.webp.jpg",
-      alt: "نمای اصلی محصول VENIX"
-    },
-    {
-      src: "images/venix-kit.webp.png",
-      alt: "دستگاه VENIX و متعلقات داخل جعبه"
-    },
-    {
-      src: "images/venix-icu.webp.png",
-      alt: "معرفی VENIX در بخش‌های ICU و CCU"
-    }
-  ];
+const slides = [
 
+  {
+    src: "images/venix-main.webp.jpg",
+    alt: "نمای اصلی دستگاه VENIX"
+  },
+
+  {
+    src: "images/venix-kit.webp.png",
+    alt: "دستگاه و متعلقات داخل جعبه VENIX"
+  },
+
+  {
+    src: "images/venix-case.webp.png",
+    alt: "کیف و بسته بندی VENIX"
+  },
+
+  {
+    src: "images/venix-emergency.webp.png",
+    alt: "دستگاه VENIX در محیط اورژانس"
+  },
+
+  {
+    src: "images/venix-children.webp.png",
+    alt: "معرفی VENIX در بخش کودکان"
+  },
+
+  {
+    src: "images/venix-icu.webp.png",
+    alt: "معرفی VENIX در بخش های ICU و CCU"
+  },
+
+  {
+    src: "images/venix-training.webp.png",
+    alt: "معرفی VENIX در مراکز آموزش درمانی"
+  }
+
+];
   let currentIndex = Math.floor(Math.random() * slides.length);
 
   slideElement.src = slides[currentIndex].src;
