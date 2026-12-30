@@ -2302,39 +2302,41 @@
   async
 ></script>
 <script>
+
 (function () {
 
+  const slideshow = document.getElementById("home-hero-slideshow");
   const layerA = document.getElementById("home-hero-slide-a");
   const layerB = document.getElementById("home-hero-slide-b");
 
-  if (!layerA || !layerB) return;
+  if (!slideshow || !layerA || !layerB) return;
 
-const slides = [
+  if (slideshow.dataset.initialized === "true") return;
+  slideshow.dataset.initialized = "true";
 
-  {
-    src: "images/venix-main.webp.jpg",
-    alt: "نمای اصلی دستگاه VENIX"
-  },
+  const slides = [
+    {
+      src: "images/venix-main.webp.jpg",
+      alt: "نمای اصلی دستگاه VENIX"
+    },
+    {
+      src: "images/venix-children.webp.png",
+      alt: "VENIX در بخش کودکان"
+    },
+    {
+      src: "images/venix-icu.webp.png",
+      alt: "VENIX در بخش ICU و CCU"
+    },
+    {
+      src: "images/venix-training.webp.png",
+      alt: "VENIX در مراکز آموزش درمانی"
+    }
+  ];
 
-  {
-    src: "images/venix-children.webp.png",
-    alt: "VENIX در بخش کودکان"
-  },
-
-  {
-    src: "images/venix-icu.webp.png",
-    alt: "VENIX در بخش ICU و CCU"
-  },
-
-  {
-    src: "images/venix-training.webp.png",
-    alt: "VENIX در مراکز آموزش درمانی"
-  }
-
-]; 
+  const FADE_TIME = 750;
+  const SLIDE_DELAY = 3000;
 
   async function preload(slide) {
-
     const image = new Image();
     image.src = slide.src;
 
@@ -2378,6 +2380,12 @@ const slides = [
     visible.src = available[currentIndex].src;
     visible.alt = available[currentIndex].alt;
 
+    visible.style.opacity = "1";
+    hidden.style.opacity = "0";
+
+    visible.style.transition = `opacity ${FADE_TIME}ms ease`;
+    hidden.style.transition = `opacity ${FADE_TIME}ms ease`;
+
     async function changeImage() {
 
       if (changing) return;
@@ -2408,15 +2416,20 @@ const slides = [
         }
       } catch (error) {
         changing = false;
+        setTimeout(changeImage, SLIDE_DELAY);
         return;
       }
 
       requestAnimationFrame(() => {
-
-        hidden.style.opacity = "1";
-        visible.style.opacity = "0";
-
+        requestAnimationFrame(() => {
+          hidden.style.opacity = "1";
+          visible.style.opacity = "0";
+        });
       });
+
+      await new Promise(resolve =>
+        setTimeout(resolve, FADE_TIME + 100)
+      );
 
       const previous = visible;
       visible = hidden;
@@ -2424,21 +2437,18 @@ const slides = [
 
       currentIndex = nextIndex;
 
-      setTimeout(() => {
-        changing = false;
-      }, 550);
+      changing = false;
 
+      setTimeout(changeImage, SLIDE_DELAY);
     }
 
-    // تغییر تصادفی هر دو ثانیه
-    setInterval(changeImage, 2000);
-
+    setTimeout(changeImage, SLIDE_DELAY);
   }
 
   startSlideshow();
 
 })();
-</script>
+
 </script>
 </body>
 </html>
